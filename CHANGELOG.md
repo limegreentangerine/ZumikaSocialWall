@@ -5,6 +5,15 @@ All notable changes to Zumika Social Wall are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-01
+
+### Added
+
+- An **ajax** block template for stored mode: network tabs, a tag filter and
+  "Load more" without a page reload.
+- Stored walls filter by tag with the `zsw_tag` query parameter, alongside
+  `zsw_network`. Lazy "Load more" keeps both filters.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added

@@ -24,6 +24,8 @@ class Controller extends BlockController
      */
     public const DEFAULT_PER_PAGE = 12;
 
+    public const TAG_PARAM = 'zsw_tag';
+
     protected $btTable = 'btZumikaSocialWall';
     protected $btInterfaceWidth = 480;
     protected $btInterfaceHeight = 480;
@@ -43,12 +45,15 @@ class Controller extends BlockController
     public $mode = 'embed';
     public $lazyLoad = 0;
 
-    private function makeList(string $network = ''): PostList
+    private function makeList(string $network = '', string $tag = ''): PostList
     {
         $list = new PostList();
         $list->filterByFeedKey($this->feedKey);
         if ($network !== '') {
             $list->filterByNetwork($network);
+        }
+        if ($tag !== '') {
+            $list->filterByTag($tag);
         }
         $list->setItemsPerPage((int) $this->postLimit > 0 ? (int) $this->postLimit : self::DEFAULT_PER_PAGE);
 
@@ -65,6 +70,18 @@ class Controller extends BlockController
         $network = (string) $this->getRequest()->query->get(self::NETWORK_PARAM, '');
 
         return in_array($network, $networks, true) ? $network : '';
+    }
+
+    /**
+     * The tag in the query string, if the feed has posts with it; '' (all tags) otherwise.
+     *
+     * @param list<string> $tags
+     */
+    private function requestedTag(array $tags): string
+    {
+        $tag = (string) $this->getRequest()->query->get(self::TAG_PARAM, '');
+
+        return in_array($tag, $tags, true) ? $tag : '';
     }
 
     public function getBlockTypeName()
@@ -139,7 +156,9 @@ class Controller extends BlockController
 
         $networks = $this->makeList()->getNetworks();
         $network = $this->requestedNetwork($networks);
-        $pagination = $this->makeList($network)->getPagination();
+        $tags = $this->makeList()->getTags();
+        $tag = $this->requestedTag($tags);
+        $pagination = $this->makeList($network, $tag)->getPagination();
 
         // Tab links keep the rest of the query string but start again at page 1
         $query = $this->getRequest()->query->all();
@@ -151,7 +170,8 @@ class Controller extends BlockController
 
         $this->set('tabs', $tabs);
         $this->set('network', $network);
-        $this->set('tags', $this->makeList()->getTags());
+        $this->set('tag', $tag);
+        $this->set('tags', $tags);
         $this->set('posts', $pagination->getCurrentPageResults());
         $this->set('pagination', $pagination);
         $this->set('loadMoreUrl', (string) $this->getActionURL('load_more'));
@@ -166,8 +186,8 @@ class Controller extends BlockController
             return new JsonResponse(['html' => '', 'hasMore' => false], 404);
         }
 
-        $network = $this->requestedNetwork($this->makeList()->getNetworks());
-        $pagination = $this->makeList($network)->getPagination();
+        $all = $this->makeList();
+        $pagination = $this->makeList($this->requestedNetwork($all->getNetworks()), $this->requestedTag($all->getTags()))->getPagination();
         $page = max(1, (int) $this->getRequest()->query->get('ccm_paging_p', 1));
         // The pagination factory resets an out-of-range page to 1, which would repeat the first page
         if ($page > $pagination->getNbPages()) {

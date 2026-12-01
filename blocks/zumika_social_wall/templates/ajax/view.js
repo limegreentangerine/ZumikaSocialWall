@@ -1,0 +1,108 @@
+// Zumika Social Wall, ajax template: network tabs, tag select and "Load more" without a page reload.
+// Adapted from the package's view.js, which Concrete doesn't load for a custom template.
+(() => {
+	const current = (wall) => ({
+		network: wall.querySelector('.zsw__tab[aria-current]')?.dataset.zswNetwork ?? '',
+		tag: wall.querySelector('[data-zsw-tag]')?.value ?? ''
+	});
+
+	// Same query params the server reads, so the URL can be reloaded or shared
+	const withFilters = (base, { network, tag, page }) => {
+		const url = new URL(base, location.href);
+		url.searchParams.delete('ccm_paging_p');
+		for (const [key, value] of [
+			['zsw_network', network],
+			['zsw_tag', tag]
+		]) {
+			value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
+		}
+		if (page > 1) {
+			url.searchParams.set('ccm_paging_p', String(page));
+		}
+		return url;
+	};
+
+	async function load(wall, filters, replace) {
+		const grid = wall.querySelector('[data-zsw-grid]');
+		const more = wall.querySelector('[data-zsw-next]');
+		const url = withFilters(wall.dataset.zswMore, filters);
+		url.searchParams.set('ccm_paging_p', String(filters.page));
+
+		grid.setAttribute('aria-busy', 'true');
+		if (more) {
+			more.disabled = true;
+		}
+		try {
+			const response = await fetch(url, { headers: { Accept: 'application/json' } });
+			if (!response.ok) {
+				throw new Error(response.statusText);
+			}
+			const data = await response.json();
+			if (replace) {
+				grid.innerHTML = data.html;
+				if (!data.html.trim()) {
+					const empty = document.createElement('p');
+					empty.className = 'zsw__empty';
+					empty.textContent = wall.dataset.zswEmpty;
+					grid.append(empty);
+				}
+				// Server pagination links are stale once the filters change
+				wall.querySelector('.zsw__pagination')?.remove();
+				history.replaceState(null, '', withFilters(location.href, { ...filters, page: 1 }));
+			} else {
+				grid.insertAdjacentHTML('beforeend', data.html);
+			}
+
+			// One button per wall: show it with the next page number, or remove it on the last page
+			let next = wall.querySelector('[data-zsw-next]');
+			if (data.hasMore) {
+				if (!next) {
+					grid.insertAdjacentHTML(
+						'afterend',
+						'<div class="zsw__more"><button type="button" class="zsw__more-button" data-zsw-next></button></div>'
+					);
+					next = wall.querySelector('[data-zsw-next]');
+					next.textContent = wall.dataset.zswMoreLabel;
+				}
+				next.dataset.zswNext = String(filters.page + 1);
+				next.disabled = false;
+			} else {
+				next?.closest('.zsw__more').remove();
+			}
+		} catch {
+			// Fall back to a normal page load so the visitor still gets the posts
+			location.href = withFilters(location.href, filters);
+		} finally {
+			grid.removeAttribute('aria-busy');
+		}
+	}
+
+	document.addEventListener('click', (event) => {
+		const wall = event.target.closest('[data-zsw-more]');
+		const tab = event.target.closest('[data-zsw-network]');
+		const button = event.target.closest('[data-zsw-next]');
+		if (!wall || (!tab && !button)) {
+			return;
+		}
+		event.preventDefault();
+
+		if (tab) {
+			wall.querySelectorAll('[data-zsw-network]').forEach((t) =>
+				t === tab
+					? t.setAttribute('aria-current', 'true')
+					: t.removeAttribute('aria-current')
+			);
+			load(wall, { ...current(wall), page: 1 }, true);
+		} else {
+			load(wall, { ...current(wall), page: Number(button.dataset.zswNext) }, false);
+		}
+	});
+
+	document.addEventListener('change', (event) => {
+		const select = event.target.closest('[data-zsw-tag]');
+		const wall = select?.closest('[data-zsw-more]');
+		if (wall) {
+			load(wall, { ...current(wall), page: 1 }, true);
+		}
+	});
+})();
