@@ -5,6 +5,29 @@ All notable changes to Zumika Social Wall are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-01
+
+### Added
+
+- **Sync Zumika feeds** task that copies the workspace's feeds, sources and
+  approved posts into the database (`Feed`, `Source` and `Post` entities).
+  Schedule it every 15 minutes to match the embed's refresh interval; see the
+  README.
+- The sync removes feeds deleted in Zumika, with their sources and posts. Posts
+  of feeds that still exist are kept.
+- A **Stored posts** mode for the block. It draws the wall on the site, with
+  network filter tabs, a posts-per-page setting and an optional lazy "Load
+  more". Existing blocks stay in **Zumika embed** mode.
+- Posts store tags, ready for Zumika's planned tag support.
+- `Zumika::getSources()` and `Zumika::getPosts()` API methods.
+
+### Changed
+
+- The block editor falls back to the stored feeds when the Zumika API can't be
+  reached.
+- Stored-mode block output is not cached, so new posts show after each sync.
+  Embed-mode blocks are still cached.
+
 ## [2.0.0] - 2026-11-16
 
 ### Changed

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<concrete5-cif version="1.0">
+
+    <tasks>
+        <task handle="sync_zumika_feeds" package="zumika_social_wall"/>
+    </tasks>
+
+    <tasksets>
+        <taskset handle="zumika_social_wall" name="Zumika Social Wall" package="zumika_social_wall">
+            <task handle="sync_zumika_feeds"/>
+        </taskset>
+    </tasksets>
+
+</concrete5-cif>

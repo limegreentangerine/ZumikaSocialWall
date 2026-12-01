@@ -25,7 +25,7 @@ class Controller extends PackageController
      *
      * @var string
      */
-    protected $pkgVersion = '1.0.0';
+    protected $pkgVersion = '1.1.0';
 
     /**
      * The minimum Concrete version compatible with the package.
@@ -71,7 +71,9 @@ class Controller extends PackageController
      *
      * @var array
      */
-    protected $tasks = [];
+    protected $tasks = [
+        'sync_zumika_feeds' => \ZumikaSocialWall\Command\Task\Controller\SyncFeedsController::class,
+    ];
 
     public function getPackageName()
     {
@@ -91,6 +93,9 @@ class Controller extends PackageController
         // dashboard pages
         $this->addSinglePage('/dashboard/zumika', $pkg, t('Zumika'));
         $this->addSinglePage('/dashboard/zumika/settings', $pkg, t('Settings'));
+
+        // tasks
+        $this->installContentFile('tasks.xml');
     }
 
     public function registerRoutes(): void {}

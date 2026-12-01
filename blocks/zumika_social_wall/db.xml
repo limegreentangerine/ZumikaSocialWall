@@ -20,5 +20,13 @@
       <default value="0"/>
       <notnull/>
     </field>
+    <field name="mode" type="string" size="10">
+      <default value="embed"/>
+      <notnull/>
+    </field>
+    <field name="lazyLoad" type="boolean">
+      <default value="0"/>
+      <notnull/>
+    </field>
   </table>
 </schema>

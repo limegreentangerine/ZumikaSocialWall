@@ -33,13 +33,18 @@ Open **Dashboard > Zumika > Settings** to see which settings are populated. When
 
 ## Social wall block
 
-Add the **Zumika Social Wall** block to a page and choose:
+Add the **Zumika Social Wall** block to a page and choose a feed from your Zumika workspace, then how the posts are shown:
 
-- A feed from your Zumika workspace
-- A layout (waterfall, grid, carousel, portrait carousel, large list or compact list), or the layout designed in Zumika
-- How many posts to load at a time (0 uses the number set in Zumika)
+- **Zumika embed** (the default): the block outputs a placeholder `<div>` and loads Zumika's `embed.js` once per page, which draws the wall in the browser. Choose a layout (or the layout designed in Zumika) and how many posts to load at a time (0 uses the number set in Zumika).
+- **Stored posts**: the site draws the wall itself from posts saved by the sync task (below). Choose the posts per page (0 shows 12) and whether to **lazy load**. With lazy load on, a "Load more" button and the network tabs fetch posts without reloading the page. With it off, the wall uses normal page links. Visitors can filter by network (All, Facebook, Instagram, TikTok, YouTube, …). Stored-mode output is not cached, so new posts show after each sync.
 
-The block outputs a placeholder `<div>` and loads Zumika's `embed.js` once per page, which renders the wall in the browser. The API key is only used in the dashboard and block editor; it is never sent to site visitors.
+The API key is only used in the dashboard, block editor and sync task; it is never sent to site visitors.
+
+### Syncing posts
+
+The **Sync Zumika feeds** task (**Dashboard > System & Settings > Automation > Tasks**) copies every feed in the workspace, with its sources and approved posts, into the `zumika_feeds`, `zumika_sources` and `zumika_posts` tables. Schedule it every 15 minutes (`*/15 * * * *`) so stored walls stay as current as the embed, which refreshes on the same interval. Scheduled tasks need `concrete.processes.scheduler.enable` and a system cron running `concrete/bin/concrete concrete:scheduler:run` every minute. If a feed's sources or posts fail to load, that feed is skipped and keeps what was stored last time. Feeds deleted in Zumika are removed with their sources and posts. Posts of feeds that still exist are kept, even if Zumika no longer returns them. Images are linked from Zumika, not downloaded.
+
+Posts have a `tags` field ready for Zumika's planned tags. When tags arrive, a "Show posts from" dropdown appears on the wall; filtering by tag is not wired up yet (`ZumikaSocialWall\Search\ItemList\Post::filterByTag()` is ready for it).
 
 ## Upgrading from 1.x
 

@@ -58,7 +58,7 @@ class ZumikaTest extends TestCase
             ['name' => 'missing key is skipped'],
         ]])])->getFeeds();
 
-        $this->assertSame(['feeds' => [['key' => 'abc123', 'name' => 'Main wall']], 'error' => ''], $result);
+        $this->assertSame(['feeds' => [['id' => 'abc123', 'key' => 'abc123', 'name' => 'Main wall']], 'error' => ''], $result);
         $request = $this->history[0]['request'];
         $this->assertSame('https://zumika.app/api/v1/feeds', (string) $request->getUri());
         $this->assertSame('Bearer zumika_test', $request->getHeaderLine('Authorization'));
@@ -79,6 +79,34 @@ class ZumikaTest extends TestCase
         $this->assertSame([], $result['feeds']);
         $this->assertStringContainsString(ZumikaEnv::API_KEY, $result['error']);
         $this->assertSame([], $this->history);
+    }
+
+    public function testGetPostsRequestsApprovedPageAndReportsHasMore(): void
+    {
+        $result = $this->makeApi([$this->json(200, ['success' => true, 'total' => 3, 'has_more' => true, 'posts' => [
+            ['id' => 1, 'url' => 'https://example.com/p/1'],
+            'not a post',
+        ]])])->getPosts('feed 1', 200);
+
+        $this->assertSame([['id' => 1, 'url' => 'https://example.com/p/1']], $result['items']);
+        $this->assertTrue($result['hasMore']);
+        $this->assertSame('', $result['error']);
+        $this->assertSame('https://zumika.app/api/v1/feeds/feed%201/posts?status=approved&limit=100&offset=200', (string) $this->history[0]['request']->getUri());
+    }
+
+    public function testGetSourcesReturnsErrorAndLogsIt(): void
+    {
+        $result = $this->makeApi([$this->json(404, ['success' => false, 'error' => 'Feed not found'])])->getSources('gone');
+
+        $this->assertSame(['items' => [], 'error' => 'Feed not found'], $result);
+        $this->assertTrue($this->logHandler->hasErrorThatContains('Unable to list Zumika sources: [404] Feed not found'));
+    }
+
+    public function testGetSourcesListsSources(): void
+    {
+        $result = $this->makeApi([$this->json(200, ['success' => true, 'sources' => [['id' => 7, 'type' => 'instagram_account']]])])->getSources('abc');
+
+        $this->assertSame([['id' => 7, 'type' => 'instagram_account']], $result['items']);
     }
 
     protected function setUp(): void
