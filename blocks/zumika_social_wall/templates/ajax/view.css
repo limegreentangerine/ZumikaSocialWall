@@ -49,10 +49,28 @@
 	border: 0;
 }
 
-/* Masonry: cards keep source order top-to-bottom per column */
+/* No-JS fallback masonry: cards run top-to-bottom per column */
 .zsw__grid {
 	columns: 4 260px;
 	column-gap: var(--zsw-gap);
+}
+/* With JS: row-order masonry. Grid fills left to right; view.js spans each card over its height in 1px rows */
+.zsw__grid--masonry {
+	display: grid;
+	/* At most 4 columns, at least 260px wide, like the columns fallback */
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(max(260px, (100% - 3 * var(--zsw-gap)) / 4), 1fr)
+	);
+	grid-auto-rows: 1px;
+	columns: auto;
+}
+.zsw__grid--masonry > * {
+	align-self: start; /* size to content, not the stretched track, so the span can be measured */
+	margin-bottom: 0;
+}
+.zsw__grid--masonry > .zsw__empty {
+	grid-column: 1 / -1;
 }
 .zsw__card {
 	break-inside: avoid;

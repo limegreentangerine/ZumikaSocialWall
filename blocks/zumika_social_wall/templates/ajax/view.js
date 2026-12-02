@@ -22,6 +22,24 @@
 		return url;
 	};
 
+	// Masonry in reading order: each card spans 1px grid rows equal to its height plus the gap
+	const sizer = new ResizeObserver((entries) => {
+		for (const { target, borderBoxSize } of entries) {
+			// Cards removed by a filter change still report once; drop them (no parent to measure)
+			if (!target.isConnected) {
+				sizer.unobserve(target);
+				continue;
+			}
+			const gap = parseFloat(getComputedStyle(target.parentElement).columnGap) || 0;
+			target.style.gridRowEnd = `span ${Math.ceil(borderBoxSize[0].blockSize + gap)}`;
+		}
+	});
+	const masonry = (grid) => {
+		grid.classList.add('zsw__grid--masonry');
+		grid.querySelectorAll(':scope > .zsw__card').forEach((card) => sizer.observe(card));
+	};
+	document.querySelectorAll('[data-zsw-grid]').forEach(masonry);
+
 	async function load(wall, filters, replace) {
 		const grid = wall.querySelector('[data-zsw-grid]');
 		const more = wall.querySelector('[data-zsw-next]');
@@ -52,6 +70,7 @@
 			} else {
 				grid.insertAdjacentHTML('beforeend', data.html);
 			}
+			masonry(grid);
 
 			// One button per wall: show it with the next page number, or remove it on the last page
 			let next = wall.querySelector('[data-zsw-next]');
