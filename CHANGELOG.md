@@ -5,6 +5,21 @@ All notable changes to Zumika Social Wall are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-02
+
+### Added
+
+- Video posts play inside the card. The cover shows our own play button, and a
+  click swaps in the player (YouTube via `youtube-nocookie.com`, TikTok, Vimeo
+  or a native `<video>`) with autoplay and minimal network UI. A video file
+  that fails to load opens the original post instead.
+
+### Changed
+
+- Video cards no longer link to the post, so the play button gets the click.
+- The "Load more" button carries Bootstrap's `btn btn-secondary` classes to
+  match the theme.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added

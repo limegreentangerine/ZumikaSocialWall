@@ -21,12 +21,19 @@ $isVideo = in_array($post->getMediaType(), ['video', 'embed'], true);
 $handle = $post->getAuthorHandle() !== '' ? '@' . ltrim($post->getAuthorHandle(), '@') : $post->getAuthorName();
 ?>
 <article class="zsw__card">
-    <a class="zsw__link" href="<?php echo h($safe($post->getUrl())) ?>" target="_blank" rel="noopener">
+    <?php if (!$isVideo) { ?>
+        <a class="zsw__link" href="<?php echo h($safe($post->getUrl())) ?>" target="_blank" rel="noopener">
+    <?php } ?>
         <?php if ($image !== '') { ?>
             <span class="zsw__media">
-                <img src="<?php echo h($image) ?>" alt="" loading="lazy"<?php echo $post->getImageWidth() && $post->getImageHeight() ? ' width="' . $post->getImageWidth() . '" height="' . $post->getImageHeight() . '"' : '' ?>>
                 <?php if ($isVideo) { ?>
-                    <span class="zsw__play" aria-hidden="true"></span>
+                    <?php // Cover + our play icon; view.js swaps in the player on click so no network UI shows before playback?>
+                    <button type="button" class="zsw__play-button" data-zsw-play="<?php echo h($safe($post->getVideo())) ?>" data-zsw-type="<?php echo h($post->getMediaType()) ?>" data-zsw-source="<?php echo h($post->getNetwork()) ?>" data-zsw-url="<?php echo h($safe($post->getUrl())) ?>" aria-label="<?php echo h(t('Play video')) ?>">
+                        <img src="<?php echo h($image) ?>" alt="" loading="lazy"<?php echo $post->getImageWidth() && $post->getImageHeight() ? ' width="' . $post->getImageWidth() . '" height="' . $post->getImageHeight() . '"' : '' ?>>
+                        <span class="zsw__play" aria-hidden="true"></span>
+                    </button>
+                <?php } else { ?>
+                    <img src="<?php echo h($image) ?>" alt="" loading="lazy"<?php echo $post->getImageWidth() && $post->getImageHeight() ? ' width="' . $post->getImageWidth() . '" height="' . $post->getImageHeight() . '"' : '' ?>>
                 <?php } ?>
             </span>
         <?php } ?>
@@ -54,5 +61,7 @@ $handle = $post->getAuthorHandle() !== '' ? '@' . ltrim($post->getAuthorHandle()
                 <?php echo h($when) ?><?php if ($post->getLikes() > 0) { ?> · <?php echo h(t2('%d like', '%d likes', $post->getLikes())) ?><?php } ?>
             </span>
         </span>
-    </a>
+    <?php if (!$isVideo) { ?>
+        </a>
+    <?php } ?>
 </article>

@@ -58,6 +58,7 @@
 	break-inside: avoid;
 	margin-bottom: var(--zsw-gap);
 	background: var(--zsw-card);
+	position: relative;
 	border-radius: var(--zsw-radius);
 	overflow: hidden;
 }
@@ -79,6 +80,28 @@
 	display: block;
 	width: 100%;
 	height: auto;
+}
+.zsw__media embed,
+.zsw__media iframe,
+.zsw__media video {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 0;
+	background: #000;
+}
+.zsw__play-button {
+	position: relative;
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.zsw__play-button:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: -3px;
 }
 .zsw__play {
 	position: absolute;

@@ -54,7 +54,7 @@ $networkNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' 
 
     <?php if ($lazyLoad) { ?>
         <?php if ($pagination->hasNextPage()) { ?>
-            <div class="zsw__more"><button type="button" class="zsw__more-button" data-zsw-next="<?php echo $pagination->getNextPage() ?>"><?php echo t('Load more') ?></button></div>
+            <div class="zsw__more"><button type="button" class="zsw__more-button btn btn-secondary" data-zsw-next="<?php echo $pagination->getNextPage() ?>"><?php echo t('Load more') ?></button></div>
         <?php } ?>
     <?php } elseif ($pagination->haveToPaginate()) { ?>
         <div class="zsw__pagination"><?php echo $pagination->renderDefaultView() ?></div>

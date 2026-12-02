@@ -77,7 +77,53 @@
 		}
 	}
 
+	// Extra player params per network: autoplay (the click already counts as "play") and the least UI each player allows
+	const embedParams = {
+		youtube: { autoplay: 1, rel: 0, playsinline: 1 },
+		tiktok: { autoplay: 1, music_info: 0, description: 0, rel: 0 },
+		vimeo: { autoplay: 1, title: 0, byline: 0, portrait: 0 }
+	};
+
+	function play(button) {
+		const { zswPlay: src, zswType: type, zswSource: network, zswUrl: postUrl } = button.dataset;
+		let player;
+		if (type === 'video') {
+			player = document.createElement('video');
+			Object.assign(player, { src, controls: true, autoplay: true, playsInline: true });
+			// Network file links can expire; send the visitor to the post instead
+			player.addEventListener(
+				'error',
+				() => postUrl && window.open(postUrl, '_blank', 'noopener'),
+				{ once: true }
+			);
+		} else {
+			const url = new URL(src);
+			if (network === 'youtube') {
+				url.hostname = 'www.youtube-nocookie.com';
+			}
+			for (const [key, value] of Object.entries(embedParams[network] ?? { autoplay: 1 })) {
+				url.searchParams.set(key, String(value));
+			}
+			player = document.createElement('iframe');
+			Object.assign(player, { src: url.href, title: button.getAttribute('aria-label') });
+			player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+		}
+		// Keep the cover's size so the card doesn't jump
+		const [w, h] = ['width', 'height'].map((a) => button.querySelector('img')?.getAttribute(a));
+		if (w && h) {
+			player.style.aspectRatio = `${w} / ${h}`;
+		}
+		button.replaceWith(player);
+		player.focus?.();
+	}
+
 	document.addEventListener('click', (event) => {
+		const playButton = event.target.closest('[data-zsw-play]');
+		if (playButton) {
+			play(playButton);
+			return;
+		}
+
 		const wall = event.target.closest('[data-zsw-more]');
 		const tab = event.target.closest('[data-zsw-network]');
 		const button = event.target.closest('[data-zsw-next]');
