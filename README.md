@@ -44,6 +44,14 @@ The API key is only used in the dashboard, block editor and sync task; it is nev
 
 The **Sync Zumika feeds** task (**Dashboard > System & Settings > Automation > Tasks**) copies every feed in the workspace, with its sources and approved posts, into the `zumika_feeds`, `zumika_sources` and `zumika_posts` tables. Schedule it every 15 minutes (`*/15 * * * *`) so stored walls stay as current as the embed, which refreshes on the same interval. Scheduled tasks need `concrete.processes.scheduler.enable` and a system cron running `concrete/bin/concrete concrete:scheduler:run` every minute. If a feed's sources or posts fail to load, that feed is skipped and keeps what was stored last time. Feeds deleted in Zumika are removed with their sources and posts. Posts of feeds that still exist are kept, even if Zumika no longer returns them. Images are linked from Zumika, not downloaded.
 
+To run the sync from the command line instead (for example from your own cron job or a deploy script), run this from the site root:
+
+```bash
+concrete/bin/concrete task:sync-zumika-feeds
+```
+
+Use `vendor/bin/concrete` instead if the site is a Composer install. The command runs the sync straight away and does not need the scheduler. Run `concrete/bin/concrete list task` to see every task command.
+
 Posts have a `tags` field ready for Zumika's planned tags. When tags arrive, a "Show posts from" dropdown appears on the wall; filtering by tag is not wired up yet (`ZumikaSocialWall\Search\ItemList\Post::filterByTag()` is ready for it).
 
 ## Upgrading from 1.x

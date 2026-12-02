@@ -14,7 +14,7 @@ if (($mode ?? 'embed') !== 'stored') { ?>
 
 /** @var \ZumikaSocialWall\Entity\Post[] $posts */
 /** @var \Concrete\Core\Search\Pagination\Pagination $pagination */
-$networkNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'x' => 'X', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'vimeo' => 'Vimeo'];
+$networkNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'x' => 'X', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'vimeo' => 'Vimeo', 'rss' => 'RSS'];
 ?>
 <section class="zsw"<?php echo $lazyLoad ? ' data-zsw-more="' . h($loadMoreUrl) . '" data-zsw-more-label="' . h(t('Load more')) . '"' : '' ?>>
     <div class="zsw__bar">

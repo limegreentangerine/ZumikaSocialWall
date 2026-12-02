@@ -14,7 +14,7 @@ if (($mode ?? 'embed') !== 'stored') { ?>
 
 /** @var \ZumikaSocialWall\Entity\Post[] $posts */
 /** @var \Concrete\Core\Search\Pagination\Pagination $pagination */
-$networkNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'x' => 'X', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'vimeo' => 'Vimeo'];
+$networkNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'x' => 'X', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'vimeo' => 'Vimeo', 'rss' => 'RSS'];
 ?>
 <section class="zsw" data-zsw-more="<?php echo h($loadMoreUrl) ?>" data-zsw-more-label="<?php echo h(t('Load more')) ?>" data-zsw-empty="<?php echo h(t('No posts to show yet.')) ?>">
     <div class="container">

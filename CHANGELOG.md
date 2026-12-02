@@ -5,6 +5,19 @@ All notable changes to Zumika Social Wall are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.4] - 2026-12-02
+
+### Added
+
+- RSS posts show an RSS icon and "RSS" network name on stored walls.
+- README documents running the sync from the command line with
+  `concrete/bin/concrete task:sync-zumika-feeds`.
+
+### Changed
+
+- The ajax template no longer writes filter choices into the address bar; it
+  only strips filter and page params that a shared or no-JS link brought in.
+
 ## [1.3.3] - 2026-12-02
 
 ### Fixed

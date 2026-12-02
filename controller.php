@@ -25,7 +25,7 @@ class Controller extends PackageController
      *
      * @var string
      */
-    protected $pkgVersion = '1.3.3';
+    protected $pkgVersion = '1.3.4';
 
     /**
      * The minimum Concrete version compatible with the package.

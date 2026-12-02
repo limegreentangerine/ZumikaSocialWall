@@ -6,7 +6,7 @@
 		tag: wall.querySelector('[data-zsw-tag]')?.value ?? ''
 	});
 
-	// Same query params the server reads, so the URL can be reloaded or shared
+	// Same query params the server reads (fetch URL and the no-JS fallback)
 	const withFilters = (base, { network, tag, page }) => {
 		const url = new URL(base, location.href);
 		url.searchParams.delete('ccm_paging_p');
@@ -66,7 +66,8 @@
 				}
 				// Server pagination links are stale once the filters change
 				wall.querySelector('.zsw__pagination')?.remove();
-				history.replaceState(null, '', withFilters(location.href, { ...filters, page: 1 }));
+				// Keep the address bar clean: only strip filter/page params a shared or fallback link brought in
+				history.replaceState(null, '', withFilters(location.href, { page: 1 }));
 			} else {
 				grid.insertAdjacentHTML('beforeend', data.html);
 			}
