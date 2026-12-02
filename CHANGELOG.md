@@ -5,6 +5,15 @@ All notable changes to Zumika Social Wall are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.3] - 2026-12-02
+
+### Fixed
+
+- X videos play in the card again. X's video CDN blocks requests that carry
+  another site's referrer, so X files now load in an iframe that sends none.
+  If an X file link expires, the card shows the browser's error instead of
+  opening the post.
+
 ## [1.3.2] - 2026-12-02
 
 ### Fixed

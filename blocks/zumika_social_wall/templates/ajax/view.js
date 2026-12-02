@@ -100,13 +100,15 @@
 	const embedParams = {
 		youtube: { autoplay: 1, rel: 0, playsinline: 1 },
 		tiktok: { autoplay: 1, music_info: 0, description: 0, rel: 0 },
-		vimeo: { autoplay: 1, title: 0, byline: 0, portrait: 0 }
+		vimeo: { autoplay: 1, title: 0, byline: 0, portrait: 0 },
+		x: {} // plain mp4 URL, no player params
 	};
 
 	function play(button) {
 		const { zswPlay: src, zswType: type, zswSource: network, zswUrl: postUrl } = button.dataset;
 		let player;
-		if (type === 'video') {
+		// X's video CDN rejects other sites' Referer and <video> can't drop it, so X files go in an iframe
+		if (type === 'video' && network !== 'x') {
 			player = document.createElement('video');
 			Object.assign(player, { src, controls: true, autoplay: true, playsInline: true });
 			// Network file links can expire; send the visitor to the post instead
@@ -126,6 +128,9 @@
 			player = document.createElement('iframe');
 			Object.assign(player, { src: url.href, title: button.getAttribute('aria-label') });
 			player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+			if (network === 'x') {
+				player.referrerPolicy = 'no-referrer'; // YouTube's embed needs its referrer, so X only
+			}
 		}
 		// Keep the cover's size so the card doesn't jump
 		const [w, h] = ['width', 'height'].map((a) => button.querySelector('img')?.getAttribute(a));
