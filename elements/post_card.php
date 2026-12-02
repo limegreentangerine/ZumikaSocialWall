@@ -21,47 +21,41 @@ $isVideo = in_array($post->getMediaType(), ['video', 'embed'], true);
 $handle = $post->getAuthorHandle() !== '' ? '@' . ltrim($post->getAuthorHandle(), '@') : $post->getAuthorName();
 ?>
 <article class="zsw__card">
-    <?php if (!$isVideo) { ?>
-        <a class="zsw__link" href="<?php echo h($safe($post->getUrl())) ?>" target="_blank" rel="noopener">
-    <?php } ?>
-        <?php if ($image !== '') { ?>
-            <span class="zsw__media">
-                <?php if ($isVideo) { ?>
-                    <?php // Cover + our play icon; view.js swaps in the player on click so no network UI shows before playback?>
-                    <button type="button" class="zsw__play-button" data-zsw-play="<?php echo h($safe($post->getVideo())) ?>" data-zsw-type="<?php echo h($post->getMediaType()) ?>" data-zsw-source="<?php echo h($post->getNetwork()) ?>" data-zsw-url="<?php echo h($safe($post->getUrl())) ?>" aria-label="<?php echo h(t('Play video')) ?>">
-                        <img src="<?php echo h($image) ?>" alt="" loading="lazy"<?php echo $post->getImageWidth() && $post->getImageHeight() ? ' width="' . $post->getImageWidth() . '" height="' . $post->getImageHeight() . '"' : '' ?>>
-                        <span class="zsw__play" aria-hidden="true"></span>
-                    </button>
-                <?php } else { ?>
+    <?php if ($image !== '') { ?>
+        <span class="zsw__media">
+            <?php if ($isVideo) { ?>
+                <?php // Cover + our play icon; view.js swaps in the player on click so no network UI shows before playback?>
+                <button type="button" class="zsw__play-button" data-zsw-play="<?php echo h($safe($post->getVideo())) ?>" data-zsw-type="<?php echo h($post->getMediaType()) ?>" data-zsw-source="<?php echo h($post->getNetwork()) ?>" data-zsw-url="<?php echo h($safe($post->getUrl())) ?>" aria-label="<?php echo h(t('Play video')) ?>">
                     <img src="<?php echo h($image) ?>" alt="" loading="lazy"<?php echo $post->getImageWidth() && $post->getImageHeight() ? ' width="' . $post->getImageWidth() . '" height="' . $post->getImageHeight() . '"' : '' ?>>
-                <?php } ?>
-            </span>
-        <?php } ?>
-        <span class="zsw__network zsw__network--<?php echo h($post->getNetwork()) ?>" title="<?php echo h(ucfirst($post->getNetwork())) ?>">
-            <?php if (isset($icons[$post->getNetwork()])) { ?>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><?php echo $icons[$post->getNetwork()] ?></svg>
+                    <span class="zsw__play" aria-hidden="true"></span>
+                </button>
             <?php } else { ?>
-                <?php echo h(mb_substr($post->getNetwork(), 0, 1)) ?>
+                <img src="<?php echo h($image) ?>" alt="" loading="lazy"<?php echo $post->getImageWidth() && $post->getImageHeight() ? ' width="' . $post->getImageWidth() . '" height="' . $post->getImageHeight() . '"' : '' ?>>
             <?php } ?>
-            <span class="zsw__sr"><?php echo h(ucfirst($post->getNetwork())) ?></span>
         </span>
-        <span class="zsw__body">
-            <span class="zsw__author">
-                <?php if ($safe($post->getAuthorAvatar()) !== '') { ?>
-                    <img class="zsw__avatar" src="<?php echo h($safe($post->getAuthorAvatar())) ?>" alt="" loading="lazy" width="32" height="32">
-                <?php } else { ?>
-                    <span class="zsw__avatar" aria-hidden="true"></span>
-                <?php } ?>
-                <span class="zsw__handle"><?php echo h($handle) ?></span>
-            </span>
-            <?php if ($post->getText() !== null) { ?>
-                <span class="zsw__text"><?php echo nl2br(h($post->getText())) ?></span>
-            <?php } ?>
-            <span class="zsw__meta">
-                <?php echo h($when) ?><?php if ($post->getLikes() > 0) { ?> · <?php echo h(t2('%d like', '%d likes', $post->getLikes())) ?><?php } ?>
-            </span>
-        </span>
-    <?php if (!$isVideo) { ?>
-        </a>
     <?php } ?>
+    <span class="zsw__network zsw__network--<?php echo h($post->getNetwork()) ?>" title="<?php echo h(ucfirst($post->getNetwork())) ?>">
+        <?php if (isset($icons[$post->getNetwork()])) { ?>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><?php echo $icons[$post->getNetwork()] ?></svg>
+        <?php } else { ?>
+            <?php echo h(mb_substr($post->getNetwork(), 0, 1)) ?>
+        <?php } ?>
+        <span class="zsw__sr"><?php echo h(ucfirst($post->getNetwork())) ?></span>
+    </span>
+    <span class="zsw__body">
+        <span class="zsw__author">
+            <?php if ($safe($post->getAuthorAvatar()) !== '') { ?>
+                <img class="zsw__avatar" src="<?php echo h($safe($post->getAuthorAvatar())) ?>" alt="" loading="lazy" width="32" height="32">
+            <?php } else { ?>
+                <span class="zsw__avatar" aria-hidden="true"></span>
+            <?php } ?>
+            <span class="zsw__handle"><?php echo h($handle) ?></span>
+        </span>
+        <?php if ($post->getText() !== null) { ?>
+            <span class="zsw__text"><?php echo nl2br(h($post->getText())) ?></span>
+        <?php } ?>
+        <span class="zsw__meta">
+            <?php echo h($when) ?><?php if ($post->getLikes() > 0) { ?> · <?php echo h(t2('%d like', '%d likes', $post->getLikes())) ?><?php } ?>
+        </span>
+    </span>
 </article>

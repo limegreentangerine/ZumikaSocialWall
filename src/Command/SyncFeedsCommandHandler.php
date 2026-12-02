@@ -32,7 +32,8 @@ class SyncFeedsCommandHandler implements OutputAwareInterface
     /**
      * Copy every feed in the workspace, with its sources and approved posts, into the database.
      * A feed whose sources or posts fail to load keeps what was stored for it last time.
-     * Stored posts are only removed when their feed is deleted in Zumika (see prune()).
+     * Sources and posts Zumika no longer returns (removed, or rejected after approval) are deleted (see pruneFeed()),
+     * and feeds deleted in Zumika are removed with everything in them (see prune()).
      *
      * @throws \Throwable Rethrown after rollback when a database write fails
      */
@@ -84,6 +85,7 @@ class SyncFeedsCommandHandler implements OutputAwareInterface
             }
 
             $seen = [];
+            $complete = false;
             for ($page = 0; $page < self::MAX_PAGES; $page++) {
                 $posts = $api->getPosts($data['id'], $page * self::PAGE_SIZE, self::PAGE_SIZE);
                 if ($posts['error'] !== '') {
@@ -101,11 +103,14 @@ class SyncFeedsCommandHandler implements OutputAwareInterface
                     $seen[] = $postData['zumikaId'];
                 }
                 if (!$posts['hasMore']) {
+                    $complete = true;
                     break;
                 }
             }
 
             $this->entityManager->flush();
+            // Only prune posts against a full list, so an API error or the page cap can't empty the wall
+            $removed = $this->pruneFeed($data['id'], array_keys($sourceMap), $complete ? $seen : null);
             $this->entityManager->commit();
         } catch (\Throwable $e) {
             $this->entityManager->rollback();
@@ -115,12 +120,41 @@ class SyncFeedsCommandHandler implements OutputAwareInterface
         }
 
         $this->entityManager->clear();
-        $this->report(sprintf('Feed "%s": %d sources, %d posts', $data['name'], count($sourceMap), count($seen)));
+        $this->report(sprintf('Feed "%s": %d sources, %d posts, %d removed', $data['name'], count($sourceMap), count($seen), $removed));
+    }
+
+    /**
+     * Delete a feed's stored sources and posts that Zumika no longer returns.
+     * Runs inside syncFeed()'s transaction.
+     *
+     * @param string            $feedId    The feed's zumikaId
+     * @param list<string>      $sourceIds zumikaIds of every source the feed has now
+     * @param list<string>|null $postIds   zumikaIds of every approved post, or null when the list is incomplete (posts are then left alone)
+     *
+     * @return int Posts removed
+     */
+    private function pruneFeed(string $feedId, array $sourceIds, ?array $postIds): int
+    {
+        $conn = $this->entityManager->getConnection();
+        $removed = 0;
+        foreach (['zumika_posts' => $postIds, 'zumika_sources' => $sourceIds] as $table => $keep) {
+            if ($keep === null) {
+                continue;
+            }
+            $sql = "DELETE FROM `{$table}` WHERE `feedId` = (SELECT `id` FROM `zumika_feeds` WHERE `zumikaId` = :feed)";
+            $count = $keep
+                ? $conn->executeStatement("{$sql} AND `zumikaId` NOT IN (:keep)", ['feed' => $feedId, 'keep' => $keep], ['keep' => Connection::PARAM_STR_ARRAY])
+                : $conn->executeStatement($sql, ['feed' => $feedId]);
+            if ($table === 'zumika_posts') {
+                $removed = $count;
+            }
+        }
+
+        return $removed;
     }
 
     /**
      * Remove feeds that no longer exist in Zumika, with their posts and sources.
-     * Posts of feeds that still exist are kept, even ones this sync did not see.
      *
      * @param list<string> $feedIds zumikaIds of every feed in the workspace now
      *

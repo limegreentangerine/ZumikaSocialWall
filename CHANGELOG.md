@@ -5,6 +5,19 @@ All notable changes to Zumika Social Wall are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-02
+
+### Changed
+
+- Cards no longer link to the original post; only the video play button is
+  interactive.
+
+### Fixed
+
+- The sync task now removes stored posts and sources that Zumika no longer
+  returns (deleted, or rejected after approval). Posts are only pruned when the
+  full post list loaded, so an API error or the page cap can't empty a wall.
+
 ## [1.3.0] - 2026-12-02
 
 ### Added

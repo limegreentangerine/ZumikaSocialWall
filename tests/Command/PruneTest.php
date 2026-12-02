@@ -11,7 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use ZumikaSocialWall\Command\SyncFeedsCommandHandler;
 
 /**
- * Runs prune() against in-memory SQLite tables with the columns it touches.
+ * Runs prune() and pruneFeed() against in-memory SQLite tables with the columns it touches.
  */
 class PruneTest extends TestCase
 {
@@ -29,9 +29,9 @@ class PruneTest extends TestCase
         foreach ($postsPerFeed as $zumikaId => $count) {
             $feedId = "{$zumikaId}-f";
             $this->conn->insert('zumika_feeds', ['id' => $feedId, 'zumikaId' => $zumikaId]);
-            $this->conn->insert('zumika_sources', ['id' => "{$zumikaId}-s", 'feedId' => $feedId]);
+            $this->conn->insert('zumika_sources', ['id' => "{$zumikaId}-s", 'zumikaId' => "{$zumikaId}-s", 'feedId' => $feedId]);
             for ($i = 0; $i < $count; $i++) {
-                $this->conn->insert('zumika_posts', ['id' => "{$zumikaId}-p{$i}", 'feedId' => $feedId]);
+                $this->conn->insert('zumika_posts', ['id' => "{$zumikaId}-p{$i}", 'zumikaId' => "{$zumikaId}-p{$i}", 'feedId' => $feedId]);
             }
         }
     }
@@ -42,6 +42,15 @@ class PruneTest extends TestCase
     private function prune(array $feedIds): int
     {
         return (fn() => $this->prune($feedIds))->call($this->handler);
+    }
+
+    /**
+     * @param list<string>      $sourceIds
+     * @param list<string>|null $postIds
+     */
+    private function pruneFeed(string $feedId, array $sourceIds, ?array $postIds): int
+    {
+        return (fn() => $this->pruneFeed($feedId, $sourceIds, $postIds))->call($this->handler);
     }
 
     /**
@@ -81,6 +90,33 @@ class PruneTest extends TestCase
         $this->assertSame([], $this->column('SELECT id FROM zumika_sources'));
     }
 
+    public function testPruneFeedRemovesUnseenPostsAndSourcesOfThatFeedOnly(): void
+    {
+        $this->seed(['a' => 3, 'b' => 2]);
+        $this->conn->insert('zumika_sources', ['id' => 'a-s2', 'zumikaId' => 'a-s2', 'feedId' => 'a-f']);
+
+        $this->assertSame(2, $this->pruneFeed('a', ['a-s2'], ['a-p1']));
+        $this->assertSame(['a-p1', 'b-p0', 'b-p1'], $this->column('SELECT id FROM zumika_posts ORDER BY id'));
+        $this->assertSame(['a-s2', 'b-s'], $this->column('SELECT id FROM zumika_sources ORDER BY id'));
+    }
+
+    public function testPruneFeedLeavesPostsAloneWhenThePostListIsIncomplete(): void
+    {
+        $this->seed(['a' => 2]);
+
+        $this->assertSame(0, $this->pruneFeed('a', [], null));
+        $this->assertCount(2, $this->column('SELECT id FROM zumika_posts'));
+        $this->assertSame([], $this->column('SELECT id FROM zumika_sources'));
+    }
+
+    public function testPruneFeedWithNoApprovedPostsClearsThatFeedsPosts(): void
+    {
+        $this->seed(['a' => 2, 'b' => 1]);
+
+        $this->assertSame(2, $this->pruneFeed('a', ['a-s'], []));
+        $this->assertSame(['b-p0'], $this->column('SELECT id FROM zumika_posts'));
+    }
+
     public function testRollsBackAndLogsWhenADeleteFails(): void
     {
         $this->seed(['kept' => 1, 'gone' => 1]);
@@ -103,8 +139,8 @@ class PruneTest extends TestCase
     {
         $this->conn = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
         $this->conn->executeStatement('CREATE TABLE zumika_feeds (id TEXT PRIMARY KEY, zumikaId TEXT NOT NULL)');
-        $this->conn->executeStatement('CREATE TABLE zumika_sources (id TEXT PRIMARY KEY, feedId TEXT NOT NULL)');
-        $this->conn->executeStatement('CREATE TABLE zumika_posts (id TEXT PRIMARY KEY, feedId TEXT NOT NULL)');
+        $this->conn->executeStatement('CREATE TABLE zumika_sources (id TEXT PRIMARY KEY, zumikaId TEXT NOT NULL, feedId TEXT NOT NULL)');
+        $this->conn->executeStatement('CREATE TABLE zumika_posts (id TEXT PRIMARY KEY, zumikaId TEXT NOT NULL, feedId TEXT NOT NULL)');
 
         $em = $this->createMock(EntityManagerInterface::class);
         $em->method('getConnection')->willReturn($this->conn);
