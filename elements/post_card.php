@@ -19,9 +19,14 @@ $age = time() - $post->getPostedAt()->getTimestamp();
 $when = $age > 365 * 86400 ? $date->timeSince($post->getPostedAt()->getTimestamp()) : t('%s ago', $date->timeSince($post->getPostedAt()->getTimestamp()));
 $image = $safe($post->getImage());
 $isVideo = in_array($post->getMediaType(), ['video', 'embed'], true);
+// RSS cards link out to the article; social posts stay unlinked (1.3.1)
+$link = $post->getNetwork() === 'rss' && !$isVideo ? $safe($post->getUrl()) : '';
 $handle = $post->getAuthorHandle() !== '' ? '@' . ltrim($post->getAuthorHandle(), '@') : $post->getAuthorName();
 ?>
 <article class="zsw__card">
+    <?php if ($link !== '') { ?>
+        <a class="zsw__link" href="<?php echo h($link) ?>" target="_blank" rel="noopener">
+    <?php } ?>
     <?php if ($image !== '') { ?>
         <span class="zsw__media">
             <?php if ($isVideo) { ?>
@@ -59,4 +64,7 @@ $handle = $post->getAuthorHandle() !== '' ? '@' . ltrim($post->getAuthorHandle()
             <?php echo h($when) ?><?php if ($post->getLikes() > 0) { ?> · <?php echo h(t2('%d like', '%d likes', $post->getLikes())) ?><?php } ?>
         </span>
     </span>
+    <?php if ($link !== '') { ?>
+        </a>
+    <?php } ?>
 </article>

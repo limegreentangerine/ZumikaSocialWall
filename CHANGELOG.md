@@ -5,6 +5,13 @@ All notable changes to Zumika Social Wall are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.5] - 2026-12-02
+
+### Changed
+
+- RSS cards link to the original article again, opening in a new tab. Posts
+  from social networks stay unlinked.
+
 ## [1.3.4] - 2026-12-02
 
 ### Added
