@@ -6,6 +6,9 @@ $layout = $layout ?? '';
 $postLimit = $postLimit ?? 0;
 $mode = $mode ?? 'embed';
 $lazyLoad = $lazyLoad ?? 0;
+$title = $title ?? '';
+$linkCID = (int) ($linkCID ?? 0);
+$linkText = $linkText ?? '';
 $options = ['' => t('Choose a feed…')];
 foreach ($result['feeds'] as $feed) {
     $options[$feed['key']] = $feed['name'];
@@ -45,6 +48,22 @@ if ($feedKey !== '' && !isset($options[$feedKey])) {
 <div class="form-check mb-3" data-zsw-mode="stored">
     <?php echo $form->checkbox('lazyLoad', 1, (bool) $lazyLoad) ?>
     <?php echo $form->label('lazyLoad', t('Lazy load (a “Load more” button fetches further posts without reloading the page)'), ['class' => 'form-check-label']) ?>
+</div>
+
+<div class="form-group mb-3">
+    <?php echo $form->label('title', t('Heading')) ?>
+    <?php echo $form->text('title', $title, ['maxlength' => 255]) ?>
+</div>
+
+<div class="form-group mb-3">
+    <?php echo $form->label('linkCID', t('Button links to')) ?>
+    <?php echo app('helper/form/page_selector')->selectPage('linkCID', $linkCID ?: null) ?>
+</div>
+
+<div class="form-group mb-3">
+    <?php echo $form->label('linkText', t('Button text')) ?>
+    <?php echo $form->text('linkText', $linkText, ['maxlength' => 255]) ?>
+    <div class="form-text"><?php echo t('The button only shows when both a page and text are set.') ?></div>
 </div>
 
 <script>

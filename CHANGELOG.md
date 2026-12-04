@@ -5,6 +5,15 @@ All notable changes to Zumika Social Wall are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-04
+
+### Added
+
+- Block settings for a heading, and a button linking to a chosen page with
+  editable text. The button only shows when both a page and text are set.
+  Shown by the default template; custom templates get `$title`, `$linkUrl`
+  and `$linkText`.
+
 ## [1.3.5] - 2026-12-02
 
 ### Changed

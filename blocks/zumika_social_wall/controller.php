@@ -2,6 +2,7 @@
 
 namespace Concrete\Package\ZumikaSocialWall\Block\ZumikaSocialWall;
 
+use Concrete\Core\Page\Page;
 use Concrete\Core\View\View;
 use ZumikaSocialWall\Api\Zumika;
 use ZumikaSocialWall\Entity\Feed;
@@ -44,6 +45,9 @@ class Controller extends BlockController
      */
     public $mode = 'embed';
     public $lazyLoad = 0;
+    public $title = '';
+    public $linkCID = 0;
+    public $linkText = '';
 
     private function makeList(string $network = '', string $tag = ''): PostList
     {
@@ -150,6 +154,9 @@ class Controller extends BlockController
 
     public function view()
     {
+        $page = (int) $this->linkCID > 0 ? Page::getByID((int) $this->linkCID) : null;
+        $this->set('linkUrl', $page && !$page->isError() && !$page->isInTrash() ? (string) $page->getCollectionLink() : '');
+
         if ($this->mode !== 'stored' || $this->feedKey === '') {
             return;
         }
@@ -222,6 +229,9 @@ class Controller extends BlockController
             'postLimit' => max(0, min(50, (int) ($args['postLimit'] ?? 0))),
             'mode' => ($args['mode'] ?? '') === 'stored' ? 'stored' : 'embed',
             'lazyLoad' => empty($args['lazyLoad']) ? 0 : 1,
+            'title' => trim((string) ($args['title'] ?? '')),
+            'linkCID' => max(0, (int) ($args['linkCID'] ?? 0)),
+            'linkText' => trim((string) ($args['linkText'] ?? '')),
         ]);
     }
 }

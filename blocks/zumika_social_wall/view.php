@@ -6,8 +6,14 @@ if ($feedKey === '') {
     return;
 }
 
+$title = $title ?? '';
+$linkUrl = $linkUrl ?? '';
+$linkText = $linkText ?? '';
+
 if (($mode ?? 'embed') !== 'stored') { ?>
+<?php if ($title !== '') { ?><h2 class="zsw__title"><?php echo h($title) ?></h2><?php } ?>
 <div data-zumika-feed="<?php echo h($feedKey) ?>"<?php echo $layout !== '' ? ' data-zumika-layout="' . h($layout) . '"' : '' ?><?php echo (int) $postLimit > 0 ? ' data-zumika-limit="' . (int) $postLimit . '"' : '' ?>></div>
+<?php if ($linkUrl !== '' && $linkText !== '') { ?><p class="zsw__link-more"><a class="btn btn-primary" href="<?php echo h($linkUrl) ?>"><?php echo h($linkText) ?></a></p><?php } ?>
 <?php
     return;
 }
@@ -17,6 +23,10 @@ if (($mode ?? 'embed') !== 'stored') { ?>
 $networkNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'x' => 'X', 'twitter' => 'X', 'linkedin' => 'LinkedIn', 'vimeo' => 'Vimeo', 'rss' => 'RSS'];
 ?>
 <section class="zsw"<?php echo $lazyLoad ? ' data-zsw-more="' . h($loadMoreUrl) . '" data-zsw-more-label="' . h(t('Load more')) . '"' : '' ?>>
+    <?php if ($title !== '') { ?>
+        <h2 class="zsw__title"><?php echo h($title) ?></h2>
+    <?php } ?>
+
     <div class="zsw__bar">
         <?php if (count($tabs) > 2) { ?>
             <nav class="zsw__tabs" aria-label="<?php echo h(t('Filter by network')) ?>">
@@ -58,5 +68,9 @@ $networkNames = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' 
         <?php } ?>
     <?php } elseif ($pagination->haveToPaginate()) { ?>
         <div class="zsw__pagination"><?php echo $pagination->renderDefaultView() ?></div>
+    <?php } ?>
+
+    <?php if ($linkUrl !== '' && $linkText !== '') { ?>
+        <p class="zsw__link-more"><a class="btn btn-primary" href="<?php echo h($linkUrl) ?>"><?php echo h($linkText) ?></a></p>
     <?php } ?>
 </section>
